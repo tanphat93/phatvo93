@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Portfolio Pro — Fixed v1.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"DM Sans"', 'sans-serif'], serif: ['"Cormorant Garamond"', 'serif'] },
+                    colors: { gold: '#B8965A', 'gold-dark': '#8A6E3E', ink: '#171612', muted: '#6d6a63', border: 'rgba(23,22,18,0.10)' },
+                    boxShadow: { custom: '0 18px 55px rgba(25,20,10,0.08)' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'DM Sans', sans-serif; background-color: #f6f3ee; color: #171612; -webkit-user-select: none; user-select: none; scroll-behavior: smooth; }
+        .font-serif { font-family: 'Cormorant Garamond', serif; }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(12px); }
+        .modal-overlay.active { display: flex; }
+        .video-shield { position: absolute; top: 0; right: 0; width: 100%; height: 80px; z-index: 50; background: transparent; }
+        .filter-btn.active { background-color: #B8965A; color: white; border-color: #B8965A; box-shadow: 0 10px 15px -3px rgba(184,150,90,0.3); }
+        input, select, textarea { transition: all 0.2s; border: 1px solid rgba(23,22,18,0.1); }
+        input:focus, textarea:focus { border-color: #B8965A !important; outline: none; }
+    </style>
+</head>
+<body class="antialiased" oncontextmenu="return false;">
+    <div class="max-w-[1200px] mx-auto px-6 py-12 mb-20">
+        <!-- HEADER -->
+        <header class="bg-white border border-border rounded-[32px] p-8 shadow-custom mb-10 relative overflow-hidden">
+            <div class="flex justify-between items-center mb-10 relative z-10">
+                <div class="flex items-center gap-5">
+                    <div id="logo-wrap" class="w-16 h-16 bg-gold/10 border border-gold/30 rounded-2xl flex items-center justify-center text-gold text-3xl font-bold font-serif overflow-hidden shadow-sm">
+                        <span id="logo-char">S</span>
+                    </div>
+                    <div>
+                        <small class="block text-[10px] tracking-widest uppercase text-muted font-bold">Portoflio Chuyên Nghiệp</small>
+                        <strong id="studio-name-small" class="text-base font-medium">Studio Sáng Tạo</strong>
+                    </div>
+                </div>
+                <div id="admin-controls" class="hidden flex gap-2">
+                    <button onclick="openBrandingModal()" class="bg-white border border-border text-muted px-4 py-2 rounded-full text-[11px] font-bold hover:bg-stone-50">⚙ Giao diện</button>
+                    <button onclick="openAddModal()" class="bg-gold text-white px-5 py-2 rounded-full text-[11px] font-bold shadow-lg shadow-gold/20 hover:scale-105 active:scale-95">+ DỰ ÁN MỚI</button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-[1.3fr_0.7fr] gap-12 items-center relative z-10">
+                <div>
+                    <h1 id="studio-name-large" class="text-5xl sm:text-7xl font-serif leading-[0.9] mb-6">Studio <em class="text-gold italic">Sáng Tạo</em></h1>
+                    <p id="studio-slogan" class="text-sm text-muted leading-relaxed max-w-[50ch] mb-8">Nơi trưng bày các tác phẩm nghệ thuật chuyên nghiệp.</p>
+                    <div class="flex flex-wrap gap-2.5" id="filter-container">
+                        <button onclick="filterProjects('all')" class="filter-btn active px-6 py-2.5 rounded-full text-xs font-bold transition-all border border-border">Tất cả</button>
+                        <button onclick="filterProjects('Video')" class="filter-btn px-6 py-2.5 rounded-full text-xs font-bold transition-all border border-border">Video</button>
+                        <button onclick="filterProjects('Hình ảnh')" class="filter-btn px-6 py-2.5 rounded-full text-xs font-bold transition-all border border-border">Hình ảnh</button>
+                    </div>
+                </div>
+                <!-- THỐNG KÊ -->
+                <div class="bg-stone-50 border border-border p-6 rounded-[28px] grid grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-border text-center shadow-sm">
+                        <span class="block text-2xl font-serif" id="stat-total">0</span>
+                        <span class="text-[9px] uppercase font-bold text-muted">Dự án</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-border text-center shadow-sm">
+                        <span class="block text-2xl font-serif text-gold" id="stat-video">0</span>
+                        <span class="text-[9px] uppercase font-bold text-muted">Phim/Video</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div id="projects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </div>
+
+    <!-- MODAL CHI TIẾT -->
+    <div id="detail-modal" class="modal-overlay" onclick="closeDetail()">
+        <div class="bg-white max-w-4xl w-full rounded-[40px] p-8 sm:p-12 shadow-2xl relative max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <button onclick="closeDetail()" class="absolute top-6 right-6 w-10 h-10 bg-stone-100 rounded-full flex items-center justify-center hover:bg-gold hover:text-white text-xs">✕</button>
+            <div id="detail-content"></div>
+        </div>
+    </div>
+
+    <!-- MODAL DỰ ÁN (THÊM/SỬA) -->
+    <div id="add-modal" class="modal-overlay" onclick="closeAddModal()">
+        <div class="bg-white max-w-xl w-full rounded-3xl p-8 shadow-2xl relative" onclick="event.stopPropagation()">
+            <h3 id="modal-title" class="text-2xl font-serif mb-6 italic">Quản lý dự án</h3>
+            <div class="space-y-4">
+                <input id="f-id" type="hidden">
+                <input id="f-name" class="w-full bg-stone-50 rounded-xl px-4 py-3 text-sm focus:border-gold" placeholder="Tên dự án *">
+                <div class="grid grid-cols-2 gap-4">
+                    <select id="f-cat" class="w-full bg-stone-50 rounded-xl px-4 py-3 text-sm">
+                        <option value="Hình ảnh">Hình ảnh</option>
+                        <option value="Video">Video</option>
+                    </select>
+                    <input id="f-year" class="w-full bg-stone-50 rounded-xl px-4 py-3 text-sm" placeholder="Năm thực hiện">
+                </div>
+                <textarea id="f-desc" class="w-full bg-stone-50 rounded-xl px-4 py-3 text-sm h-24 resize-none" placeholder="Mô tả dự án..."></textarea>
+                <input id="f-thumb" class="w-full bg-stone-50 rounded-xl px-4 py-3 text-sm" placeholder="Link Ảnh Thumbnail (Hỗ trợ Drive)">
+                <input id="f-link" class="w-full bg-stone-50 rounded-xl px-4 py-3 text-sm" placeholder="Link Video (YouTube/Drive)">
+            </div>
+            <div class="mt-8 flex gap-3">
+                <button onclick="closeAddModal()" class="flex-1 py-3 text-sm font-bold text-muted hover:bg-stone-100 rounded-xl transition-all">Đóng</button>
+                <button onclick="saveProject()" class="flex-1 py-3 text-sm font-bold bg-gold text-white rounded-xl shadow-lg hover:bg-gold-dark transition-all">Xác nhận Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GIAO DIỆN -->
+    <div id="branding-modal" class="modal-overlay" onclick="closeBrandingModal()">
+        <div class="bg-white max-w-lg w-full rounded-3xl p-8 shadow-2xl relative" onclick="event.stopPropagation()">
+            <h3 class="text-2xl font-serif mb-6 italic">Thiết lập Thương hiệu</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-[9px] font-bold text-muted uppercase tracking-widest mb-1.5 block">Tên Studio</label>
+                    <input id="b-name" class="w-full bg-stone-50 rounded-xl px-4 py-3 text-sm" placeholder="Ví dụ: Studio Sáng Tạo">
+                </div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="col-span-1">
+                        <label class="text-[9px] font-bold text-muted uppercase tracking-widest mb-1.5 block">Ký tự Logo</label>
+                        <input id="b-logo" maxlength="1" class="w-full h-12 text-center bg-stone-50 rounded-xl text-xl font-bold uppercase">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="text-[9px] font-bold text-muted uppercase tracking-widest mb-1.5 block">Link ảnh Logo (Tùy chọn)</label>
+                        <input id="b-url" class="w-full h-12 bg-stone-50 rounded-xl px-4 py-3 text-sm" placeholder="Dán link ảnh logo">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[9px] font-bold text-muted uppercase tracking-widest mb-1.5 block">Slogan</label>
+                    <textarea id="b-slogan" class="w-full bg-stone-50 rounded-xl px-4 py-3 text-sm h-24 resize-none" placeholder="Mô tả về studio..."></textarea>
+                </div>
+            </div>
+            <div class="mt-8 flex gap-3">
+                <button onclick="closeBrandingModal()" class="flex-1 py-3 text-sm font-bold text-muted hover:bg-stone-50 rounded-xl">Huỷ</button>
+                <button onclick="saveBranding()" class="flex-1 py-3 text-sm font-bold bg-gold text-white rounded-xl shadow-lg">Lưu thiết lập</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DỮ LIỆU ---
+        let projects = [];
+        let branding = { name: "Studio Sáng Tạo", logoChar: "S", logoUrl: "", slogan: "Nơi trưng bày nghệ thuật tuyệt mật." };
+        let isAdmin = false;
+
+        function init() {
+            try {
+                const pStore = localStorage.getItem('pro_studio_projects_v2');
+                if (pStore) projects = JSON.parse(pStore);
+
+                const bStore = localStorage.getItem('pro_studio_branding_v2');
+                if (bStore) branding = JSON.parse(bStore);
+            } catch(e) { console.error("Data error", e); }
+
+            if (new URLSearchParams(window.location.search).get('admin') === '1') {
+                isAdmin = true;
+                document.getElementById('admin-controls').classList.remove('hidden');
+            }
+
+            updateBrandingUI();
+            renderProjects();
+        }
+
+        // --- XỬ LÝ ẢNH ---
+        function fixLink(url) {
+            if (!url) return 'https://images.unsplash.com/photo-1492724441997-5dc865305da7?w=800';
+            const s = url.trim();
+            if (s.includes('drive.google.com')) {
+                const id = s.match(/\/d\/([^/?#]+)/) || s.match(/[?&]id=([^&#]+)/);
+                if (id?.[1]) return `https://lh3.googleusercontent.com/d/${id[1]}`;
+            }
+            return s;
+        }
+
+        function getEmbed(url) {
+            if (!url) return null;
+            if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                const id = url.match(/youtu\.be\/([^?#&/]+)/) || url.match(/[?&]v=([^&#]+)/);
+                return id ? `https://www.youtube.com/embed/${id[1]}?autoplay=1&rel=0` : null;
+            }
+            if (url.includes('drive.google.com')) {
+                const id = url.match(/\/d\/([^/?#]+)/) || url.match(/[?&]id=([^&#]+)/);
+                return id ? `https://drive.google.com/file/d/${id[1]}/preview` : null;
+            }
+            return null;
+        }
+
+        // --- UI ---
+        function updateBrandingUI() {
+            document.getElementById('studio-name-small').innerText = branding.name;
+            document.getElementById('studio-slogan').innerText = branding.slogan;
+            
+            const logoWrap = document.getElementById('logo-wrap');
+            if (branding.logoUrl) {
+                logoWrap.innerHTML = `<img src="${fixLink(branding.logoUrl)}" class="w-full h-full object-cover">`;
+            } else {
+                logoWrap.innerHTML = `<span>${branding.logoChar}</span>`;
+            }
+
+            const words = branding.name.split(' ');
+            let html = "";
+            words.forEach((w, i) => { if(i === 1) html += `<em class="text-gold italic">${w}</em> `; else html += w + " "; });
+            document.getElementById('studio-name-large').innerHTML = html;
+        }
+
+        function renderProjects(filter = 'all') {
+            const grid = document.getElementById('projects-grid');
+            const filtered = filter === 'all' ? projects : projects.filter(p => p.cat === filter);
+            
+            grid.innerHTML = filtered.map(p => `
+                <div class="bg-white border border-border rounded-[32px] overflow-hidden hover:shadow-custom hover:-translate-y-2 transition-all group relative cursor-pointer" onclick="openDetail(${p.id})">
+                    ${isAdmin ? `
+                    <div class="absolute top-4 right-4 z-20 flex gap-2 opacity-0 group-hover:opacity-100 transition-all">
+                        <button onclick="event.stopPropagation(); editProject(${p.id})" class="w-8 h-8 bg-white/90 rounded-full flex items-center justify-center text-muted shadow hover:scale-110">✎</button>
+                        <button onclick="event.stopPropagation(); deleteProject(${p.id})" class="w-8 h-8 bg-red-500/90 rounded-full flex items-center justify-center text-white shadow hover:scale-110">✕</button>
+                    </div>` : ''}
+                    <div class="aspect-[16/10] bg-stone-100 overflow-hidden relative">
+                        <img src="${fixLink(p.thumb)}" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">
+                        ${p.video ? `<div class="absolute inset-0 flex items-center justify-center bg-black/10"><div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30"><div class="ml-1 border-y-[10px] border-y-transparent border-l-[16px] border-l-white"></div></div></div>` : ''}
+                    </div>
+                    <div class="p-7">
+                        <span class="text-[9px] font-bold text-gold uppercase tracking-[2px] mb-2 block">${p.cat}</span>
+                        <h3 class="text-xl font-serif mb-2 group-hover:text-gold">${p.name}</h3>
+                        <p class="text-xs text-muted line-clamp-2 leading-relaxed">${p.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('stat-total').innerText = projects.length;
+            document.getElementById('stat-video').innerText = projects.filter(p => !!p.video).length;
+        }
+
+        function filterProjects(c) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.innerText === c || (c === 'all' && btn.innerText === 'Tất cả')) btn.classList.add('active');
+            });
+            renderProjects(c);
+        }
+
+        // --- CHI TIẾT ---
+        function openDetail(id) {
+            const p = projects.find(x => x.id === id);
+            const embed = getEmbed(p.video);
+            document.getElementById('detail-content').innerHTML = `
+                <div class="mb-8">
+                    <p class="text-[10px] font-bold text-gold uppercase tracking-[3px] mb-2">${p.cat} / ${p.year}</p>
+                    <h2 class="text-4xl font-serif">${p.name}</h2>
+                </div>
+                <div class="relative w-full aspect-video bg-black rounded-3xl mb-10 overflow-hidden shadow-2xl">
+                    <div class="video-shield"></div>
+                    ${embed ? `<iframe src="${embed}" class="w-full h-full" allow="autoplay;fullscreen"></iframe>` 
+                           : `<img src="${fixLink(p.thumb)}" class="w-full h-full object-cover">`}
+                </div>
+                <p class="text-lg text-muted whitespace-pre-wrap leading-relaxed max-w-3xl">${p.desc}</p>
+            `;
+            document.getElementById('detail-modal').classList.add('active');
+        }
+
+        function closeDetail() {
+            document.getElementById('detail-content').innerHTML = ''; // NGẮT VIDEO LẬP TỨC
+            document.getElementById('detail-modal').classList.remove('active');
+        }
+
+        // --- QUẢN LÝ THƯƠNG HIỆU ---
+        function openBrandingModal() {
+            document.getElementById('b-name').value = branding.name;
+            document.getElementById('b-logo').value = branding.logoChar;
+            document.getElementById('b-url').value = branding.logoUrl;
+            document.getElementById('b-slogan').value = branding.slogan;
+            document.getElementById('branding-modal').classList.add('active');
+        }
+
+        function closeBrandingModal() { document.getElementById('branding-modal').classList.remove('active'); }
+
+        function saveBranding() {
+            branding = {
+                name: document.getElementById('b-name').value || "Studio",
+                logoChar: (document.getElementById('b-logo').value || "S").toUpperCase(),
+                logoUrl: document.getElementById('b-url').value,
+                slogan: document.getElementById('b-slogan').value
+            };
+            localStorage.setItem('pro_studio_branding_v2', JSON.stringify(branding));
+            updateBrandingUI(); closeBrandingModal();
+        }
+
+        // --- QUẢN LÝ DỰ ÁN ---
+        function openAddModal() {
+            document.getElementById('modal-title').innerText = "Thêm dự án mới";
+            document.getElementById('f-id').value = '';
+            ['f-name','f-desc','f-thumb','f-link','f-year'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('add-modal').classList.add('active');
+        }
+
+        function closeAddModal() { document.getElementById('add-modal').classList.remove('active'); }
+
+        function saveProject() {
+            const name = document.getElementById('f-name').value;
+            if(!name) return alert("Vui lòng nhập tên dự án!");
+
+            const pid = document.getElementById('f-id').value;
+            const p = {
+                id: pid ? parseInt(pid) : Date.now(),
+                name: name,
+                cat: document.getElementById('f-cat').value,
+                year: document.getElementById('f-year').value || '2024',
+                desc: document.getElementById('f-desc').value,
+                thumb: document.getElementById('f-thumb').value,
+                video: document.getElementById('f-link').value
+            };
+
+            if(pid) projects = projects.map(x => x.id === p.id ? p : x);
+            else projects.unshift(p);
+
+            localStorage.setItem('pro_studio_projects_v2', JSON.stringify(projects));
+            renderProjects();
+            closeAddModal();
+        }
+
+        function editProject(id) {
+            const p = projects.find(x => x.id === id);
+            document.getElementById('modal-title').innerText = "Chỉnh sửa dự án";
+            document.getElementById('f-id').value = p.id;
+            document.getElementById('f-name').value = p.name;
+            document.getElementById('f-cat').value = p.cat;
+            document.getElementById('f-year').value = p.year;
+            document.getElementById('f-desc').value = p.desc;
+            document.getElementById('f-thumb').value = p.thumb;
+            document.getElementById('f-link').value = p.video;
+            document.getElementById('add-modal').classList.add('active');
+        }
+
+        function deleteProject(id) {
+            if(confirm("Bạn có chắc chắn muốn xóa dự án này vĩnh viễn?")) {
+                projects = projects.filter(x => x.id !== id);
+                localStorage.setItem('pro_studio_projects_v2', JSON.stringify(projects));
+                renderProjects();
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
